@@ -4,8 +4,6 @@ function AdminProfile() {
 
 const [admin, setAdmin] = useState(null);
 const [loading, setLoading] = useState(true);
-const [currentPassword, setCurrentPassword] = useState("");
-const [newPassword, setNewPassword] = useState("");
 const [showModal, setShowModal] = useState(false);
 const [showPasswordModal, setShowPasswordModal] = useState(false);
 

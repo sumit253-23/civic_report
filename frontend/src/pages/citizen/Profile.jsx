@@ -14,7 +14,6 @@ const [stats, setStats] = useState({
   rejected: 0,
 });
 
-const [activities, setActivities] = useState([]);
 
 const [loading, setLoading] = useState(true);
 const [uploadingImage, setUploadingImage] = useState(false);
@@ -32,7 +31,7 @@ const fetchProfile = async () => {
       Authorization: `Bearer ${token}`,
     };
 
-    const [profileRes, statsRes, complaintsRes] =
+    const [profileRes, statsRes] =
       await Promise.all([
         api.get("/auth/me", {
           headers,
@@ -40,15 +39,11 @@ const fetchProfile = async () => {
         api.get("/complaints/dashboard", {
           headers,
         }),
-        api.get("/complaints/my-complaints", {
-          headers,
-        }),
       ]);
 
     setUser(profileRes.data.user);
     saveStoredUser(profileRes.data.user);
     setStats(statsRes.data.stats);
-    setActivities(complaintsRes.data.complaints);
   } catch (error) {
     console.error(error);
   } finally {

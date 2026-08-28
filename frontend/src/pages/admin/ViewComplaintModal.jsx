@@ -108,6 +108,39 @@ function ViewComplaintModal({ show, onClose, complaint }) {
       </p>
     </div>
 
+    {complaint.aiSummary && (
+      <div className="mt-5 rounded-xl border border-cyan-800 bg-cyan-950/30 p-4">
+        <p className="text-cyan-300 font-semibold">AI Issue Analysis</p>
+        <p className="text-gray-300 text-sm mt-3">
+          Category: {complaint.aiCategory} | Priority: {complaint.aiPriority} | Suggested department: {complaint.aiDepartment || "Not suggested"}
+        </p>
+        <p className="text-white mt-2">{complaint.aiSummary}</p>
+        {complaint.aiSummaryHindi && (
+          <p className="text-gray-300 mt-2">Hindi: {complaint.aiSummaryHindi}</p>
+        )}
+        {complaint.aiImageReason && (
+          <p className="text-gray-400 text-sm mt-2">
+            Image check: {complaint.aiImageVerified === null ? "Unavailable" : complaint.aiImageVerified ? "Relevant civic image" : "Needs manual review"}. {complaint.aiImageReason}
+          </p>
+        )}
+        <p className="text-gray-400 text-sm mt-2">
+          AI-generated check: {complaint.aiImageGenerationStatus === "unavailable"
+            ? "Unavailable"
+            : complaint.aiImageGenerationStatus === "ai_generated"
+            ? "Synthetic image detected"
+            : complaint.aiImageGenerationStatus === "uncertain"
+            ? "Could not verify image authenticity"
+            : "Original photo verified"}.
+          {complaint.aiImageGenerationReason ? ` ${complaint.aiImageGenerationReason}` : ""}
+        </p>
+        {complaint.aiDuplicateDetected && (
+          <p className="text-yellow-300 text-sm mt-2">
+            Possible duplicate detected ({Math.round(complaint.aiDuplicateScore * 100)}% similarity).
+          </p>
+        )}
+      </div>
+    )}
+
   </div>
 
   {/* Citizen Details */}

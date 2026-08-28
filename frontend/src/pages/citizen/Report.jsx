@@ -139,7 +139,16 @@ const handleSubmit = async (e) => {
       }
     );
 
-    alert(response.data.message);
+    const aiMessage = response.data.aiAnalysis?.usedFallback
+      ? " AI analysis is unavailable, so a review fallback was saved."
+      : " AI analysis was added to your complaint.";
+
+    const imageReviewMessage = response.data.aiAnalysis?.imageGenerationDetection
+      ?.verified
+      ? " Image evidence was verified by AI."
+      : "";
+
+    alert(`${response.data.message}.${aiMessage}${imageReviewMessage}`);
 
     console.log(response.data);
 
@@ -416,6 +425,7 @@ const handleSubmit = async (e) => {
       <li>Recommended Resolution: <b>1280 × 720</b> or higher</li>
       <li>Use a clear and recent image of the civic issue.</li>
       <li>Avoid blurry, dark or edited images.</li>
+      <li>AI-generated or synthetic images are not accepted.</li>
       <li>Ensure the issue is clearly visible.</li>
     </ul>
 
@@ -501,7 +511,7 @@ const handleSubmit = async (e) => {
 >
   {submitting ? (
     <>
-      ⏳ Uploading Complaint...
+      ⏳ Analyzing and submitting complaint...
     </>
   ) : (
     "Submit Complaint"

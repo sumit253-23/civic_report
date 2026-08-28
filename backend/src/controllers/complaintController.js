@@ -1,5 +1,26 @@
 const Complaint = require("../models/Complaint");
 const User = require("../models/User");
+const {
+  analyzeIssue,
+  verifyIssueImage,
+  detectAiGeneratedImage,
+} = require("../services/aiService");
+const {
+  findPotentialDuplicate,
+} = require("../services/duplicateDetectionService");
+const cloudinary = require("../config/cloudinary");
+
+const removeRejectedUpload = async (file) => {
+  if (!file?.filename) {
+    return;
+  }
+
+  try {
+    await cloudinary.uploader.destroy(file.filename, { resource_type: "image" });
+  } catch (error) {
+    console.error("Rejected complaint image cleanup failed:", error.message);
+  }
+};
 
 // Create Complaint
 const createComplaint = async (req, res) => {
@@ -38,6 +59,68 @@ console.log("File:", req.file);
 console.log("User ID:", req.user._id);
 console.log("Parsed Location:", parsedLocation);
 console.log("===================================");
+
+    // These checks are independent, so run them together without blocking the normal save on failure.
+    const [aiAnalysis, imageVerification, aiImageDetection, duplicateCheck] = await Promise.all([
+      analyzeIssue(description),
+      verifyIssueImage(req.file.path),
+      detectAiGeneratedImage(req.file.path),
+      findPotentialDuplicate({
+        description,
+        department,
+        address: parsedLocation.address,
+      }),
+    ]);
+
+    // No complaint is saved until the uploaded evidence is verified as an original civic photo.
+    if (aiImageDetection.status === "unavailable") {
+      await removeRejectedUpload(req.file);
+      return res.status(503).json({
+        success: false,
+        message: "Image authenticity could not be verified right now. Please try again shortly.",
+      });
+    }
+
+    if (aiImageDetection.status === "ai_generated") {
+      await removeRejectedUpload(req.file);
+      return res.status(400).json({
+        success: false,
+        message: "AI-generated images are not allowed as complaint evidence. Please upload an original photo of the civic issue.",
+      });
+    }
+
+    if (aiImageDetection.status === "uncertain") {
+      await removeRejectedUpload(req.file);
+      return res.status(422).json({
+        success: false,
+        message: "The image could not be verified as an original photo. Please upload a clear, unedited photo of the civic issue.",
+      });
+    }
+
+    if (imageVerification.isRelevant !== true) {
+      await removeRejectedUpload(req.file);
+      return res.status(422).json({
+        success: false,
+        message: "The uploaded image does not clearly show a civic issue. Please upload a clear photo of the reported problem.",
+      });
+    }
+    // Block duplicate complaints
+if (duplicateCheck.isDuplicate) {
+  await removeRejectedUpload(req.file);
+
+  console.log("⚠️ DUPLICATE COMPLAINT BLOCKED");
+  console.log("Duplicate Complaint ID:", duplicateCheck.complaintId);
+  console.log("Duplicate Score:", duplicateCheck.score);
+
+  return res.status(409).json({
+    success: false,
+    duplicate: true,
+    message: "A similar complaint already exists.",
+    duplicateComplaintId: duplicateCheck.complaintId,
+    duplicateScore: duplicateCheck.score,
+  });
+}
+
     const complaint = await Complaint.create({
       title,
       description,
@@ -46,6 +129,19 @@ console.log("===================================");
       images: [req.file.path],
       location: parsedLocation,
       priority,
+      aiCategory: aiAnalysis.category,
+      aiPriority: aiAnalysis.priority,
+      aiSummary: aiAnalysis.summary,
+      aiSummaryHindi: aiAnalysis.summaryHindi,
+      aiDepartment: aiAnalysis.department,
+      aiImageVerified: imageVerification.isRelevant,
+      aiImageReason: imageVerification.reason,
+      aiImageGenerationStatus: aiImageDetection.status,
+      aiImageGenerationReason: aiImageDetection.reason,
+      aiImageManualReviewRequired: false,
+      aiDuplicateDetected: duplicateCheck.isDuplicate,
+      aiDuplicateComplaint: duplicateCheck.complaintId,
+      aiDuplicateScore: duplicateCheck.score,
       citizen: req.user._id,
     });
     console.log("Complaint Saved:", complaint);
@@ -53,6 +149,15 @@ console.log("===================================");
       success: true,
       message: "Complaint created successfully",
       complaint,
+      aiAnalysis: {
+        usedFallback: aiAnalysis.usedFallback,
+        imageVerificationUsedFallback: imageVerification.usedFallback,
+        imageGenerationDetection: {
+          status: aiImageDetection.status,
+          usedFallback: aiImageDetection.usedFallback,
+          verified: true,
+        },
+      },
     });
   } catch (error) {
   console.error("Create Complaint Error:");

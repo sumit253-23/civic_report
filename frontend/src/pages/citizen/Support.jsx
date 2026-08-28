@@ -22,6 +22,10 @@ function HelpSupportSection() {
   const [notifications, setNotifications] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [chatQuestion, setChatQuestion] = useState("");
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -103,6 +107,32 @@ function HelpSupportSection() {
     );
 
     window.location.href = `mailto:support@civicconnect.in?subject=${subject}&body=${body}`;
+  };
+
+  const handleChatSubmit = async (event) => {
+    event.preventDefault();
+
+    const question = chatQuestion.trim();
+    if (!question || chatLoading) return;
+
+    setChatMessages((messages) => [...messages, { role: "user", text: question }]);
+    setChatQuestion("");
+    setChatError("");
+    setChatLoading(true);
+
+    try {
+      const response = await api.post("/ai/chat", { question });
+      setChatMessages((messages) => [
+        ...messages,
+        { role: "assistant", text: response.data.answer },
+      ]);
+    } catch (error) {
+      setChatError(
+        error.response?.data?.message || "AI support is unavailable right now."
+      );
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   if (loading) {
@@ -261,6 +291,58 @@ function HelpSupportSection() {
         </div>
 
         <div className="space-y-6">
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6">
+            <h2 className="text-2xl font-bold text-white mb-2">
+              AI Support Assistant
+            </h2>
+            <p className="text-gray-400 text-sm mb-4">
+              Ask about reporting issues or your recent complaint statuses.
+            </p>
+
+            <div className="max-h-64 overflow-y-auto space-y-3 mb-4">
+              {chatMessages.length === 0 && (
+                <p className="text-gray-500 text-sm">
+                  Example: What is the status of my latest complaint?
+                </p>
+              )}
+              {chatMessages.map((message, index) => (
+                <div
+                  key={index}
+                  className={`rounded-xl p-3 text-sm ${
+                    message.role === "user"
+                      ? "bg-cyan-700 text-white ml-6"
+                      : "bg-slate-800 text-gray-200 mr-6"
+                  }`}
+                >
+                  {message.text}
+                </div>
+              ))}
+              {chatLoading && (
+                <p className="text-cyan-300 text-sm">Thinking...</p>
+              )}
+            </div>
+
+            {chatError && <p className="text-red-400 text-sm mb-3">{chatError}</p>}
+
+            <form className="flex gap-2" onSubmit={handleChatSubmit}>
+              <input
+                type="text"
+                value={chatQuestion}
+                onChange={(event) => setChatQuestion(event.target.value)}
+                maxLength="500"
+                placeholder="Ask a support question..."
+                className="min-w-0 flex-1 border border-slate-700 bg-slate-950 text-white rounded-xl p-3 outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+              <button
+                type="submit"
+                disabled={chatLoading}
+                className="bg-cyan-600 text-white px-4 rounded-xl font-semibold hover:bg-cyan-700 disabled:bg-slate-600"
+              >
+                Send
+              </button>
+            </form>
+          </div>
+
           <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6">
             <h2 className="text-2xl font-bold text-white mb-4">
               Raise Support Ticket

@@ -203,6 +203,71 @@ className={`inline-block mt-2 px-4 py-2 rounded-full font-medium ${
 
           </div>
 
+          {complaint.aiSummary && (
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-8 border-l-4 border-cyan-500">
+              <h2 className="text-2xl font-bold text-white mb-6">
+                AI Issue Analysis
+              </h2>
+
+              <div className="grid grid-cols-2 gap-6 mb-5">
+                <div>
+                  <p className="text-gray-400">AI Category</p>
+                  <p className="text-white font-semibold mt-2">{complaint.aiCategory}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">AI Priority</p>
+                  <p className="text-white font-semibold mt-2">{complaint.aiPriority}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">Suggested Department</p>
+                  <p className="text-white font-semibold mt-2">{complaint.aiDepartment || "Not suggested"}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">Image Check</p>
+                  <p className="text-white font-semibold mt-2">
+                    {complaint.aiImageVerified === null
+                      ? "Unavailable"
+                      : complaint.aiImageVerified
+                      ? "Civic issue image detected"
+                      : "Could not verify civic issue"}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-gray-300 leading-relaxed">{complaint.aiSummary}</p>
+
+              {complaint.aiSummaryHindi && (
+                <p className="text-gray-300 leading-relaxed mt-4">
+                  <span className="text-cyan-300 font-semibold">Hindi: </span>
+                  {complaint.aiSummaryHindi}
+                </p>
+              )}
+
+              {complaint.aiImageReason && (
+                <p className="text-gray-400 text-sm mt-4">
+                  Image check: {complaint.aiImageReason}
+                </p>
+              )}
+
+              <p className="text-gray-400 text-sm mt-2">
+                AI-generated image check: {complaint.aiImageGenerationStatus === "unavailable"
+                  ? "Unavailable"
+                  : complaint.aiImageGenerationStatus === "ai_generated"
+                  ? "Synthetic image detected"
+                  : complaint.aiImageGenerationStatus === "uncertain"
+                  ? "Could not verify image authenticity"
+                  : "Original photo verified"}.
+                {complaint.aiImageGenerationReason ? ` ${complaint.aiImageGenerationReason}` : ""}
+              </p>
+
+              {complaint.aiDuplicateDetected && (
+                <p className="text-yellow-300 text-sm mt-4">
+                  Possible duplicate complaint detected ({Math.round(complaint.aiDuplicateScore * 100)}% similarity).
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Uploaded Image */}
 
           <div className="bg-slate-900 rounded-2xl border border-slate-800 p-8">

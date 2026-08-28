@@ -101,6 +101,88 @@ const complaintSchema = new mongoose.Schema(
       default: "Medium",
     },
 
+    // AI analysis is stored separately so the citizen's original choices stay unchanged.
+    aiCategory: {
+      type: String,
+      enum: ["Road", "Garbage", "Water", "Electricity", "Streetlight", "Other"],
+      default: "Other",
+    },
+
+    aiPriority: {
+      type: String,
+      enum: ["Low", "Medium", "High", "Critical"],
+      default: "Medium",
+    },
+
+    aiSummary: {
+      type: String,
+      trim: true,
+      maxlength: 280,
+      default: "",
+    },
+
+    aiSummaryHindi: {
+      type: String,
+      trim: true,
+      maxlength: 280,
+      default: "",
+    },
+
+    aiDepartment: {
+      type: String,
+      enum: ["Railway", "Gram Panchayat", "Nagar Nigam", null],
+      default: null,
+    },
+
+    aiImageVerified: {
+      type: Boolean,
+      default: null,
+    },
+
+    aiImageReason: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: "",
+    },
+
+    // A failed image-AI request must never be recorded as a clean result.
+    aiImageGenerationStatus: {
+      type: String,
+      enum: ["real", "ai_generated", "uncertain", "unavailable"],
+      default: "unavailable",
+    },
+
+    aiImageGenerationReason: {
+      type: String,
+      trim: true,
+      maxlength: 160,
+      default: "",
+    },
+
+    aiImageManualReviewRequired: {
+      type: Boolean,
+      default: false,
+    },
+
+    aiDuplicateDetected: {
+      type: Boolean,
+      default: false,
+    },
+
+    aiDuplicateComplaint: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Complaint",
+      default: null,
+    },
+
+    aiDuplicateScore: {
+      type: Number,
+      min: 0,
+      max: 1,
+      default: 0,
+    },
+
       //Officer Remarks
 
     remarks: [

@@ -92,8 +92,12 @@ if (!complaint) {
 
         <div className="flex gap-3">
 
-          <button className="bg-green-600 hover:bg-green-700 px-5 py-3 rounded-xl">
-            Resolve Complaint
+          <button
+            onClick={handleResolve}
+            disabled={loading}
+            className="bg-green-600 hover:bg-green-700 px-5 py-3 rounded-xl disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Resolving..." : "Resolve Complaint"}
           </button>
 
           <button className="bg-red-600 hover:bg-red-700 px-5 py-3 rounded-xl">

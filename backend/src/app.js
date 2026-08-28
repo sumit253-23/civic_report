@@ -11,6 +11,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const announcementRoutes = require("./routes/announcementRoutes");
 const auditLogRoutes = require("./routes/auditLogRoutes");
 const feedbackRoutes = require("./routes/feedbackRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 // Middleware
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -18,6 +19,8 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
   "http://localhost:3000",
 ];
 
@@ -74,6 +77,7 @@ app.use("/api/announcements", announcementRoutes);
 app.use("/api/audit-logs", auditLogRoutes);
 app.use("/api/departments", departmentRoutes); 
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/ai", aiRoutes);
 
 
 //404 Route Handler

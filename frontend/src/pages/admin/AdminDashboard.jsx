@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 
 function AdminDashboard() {
    const navigate = useNavigate();
-   const [complaints, setComplaints] = useState([]);
    const [dashboard, setDashboard] = useState(null);
    const [loading, setLoading] = useState(true);
    const [recentComplaints, setRecentComplaints] = useState([]);
@@ -37,26 +36,6 @@ const fetchDashboard = async () => {
   }
 };
 
-const fetchComplaints = async () => {
-  try {
-    const token = localStorage.getItem("token");
-
-    const res = await api.get(
-      "/admin/complaints",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    console.log(res.data);
-
-    setComplaints(res.data.complaints);
-  } catch (err) {
-    console.log(err);
-  }
-};
 const fetchRecentComplaints = async () => {
   try {
     const token = localStorage.getItem("token");
